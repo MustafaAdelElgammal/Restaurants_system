@@ -1,0 +1,1 @@
+<h1>Verify your email : {{ $code }}</h1>

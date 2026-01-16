@@ -1,0 +1,153 @@
+@extends('website::layouts.'.$layout_view_name)
+
+@section('meta')
+    <meta name="robots" content="noindex">
+    <meta name="description" content="{{ $configration->meta_desc }}"/>
+    <meta name="keywords" content="{{ $configration->meta_key }}">
+    <meta property="og:url" content="{{ route('addresses.edit', $address->id) }}"/>
+    <meta property="og:type" content="article"/>
+    <meta property="og:title" content="{{ $configration->name }}"/>
+    <meta property="og:description" content="{{$configration->meta_desc}}"/>
+    <meta property="og:image" content="{{ asset('uploads/configuration/source') }}/{{ $configration->icon }}"/>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $configration->name }}">
+    <meta name="twitter:description" content="{{$configration->meta_desc}}">
+    <meta name="twitter:image" content="{{ asset('uploads/configuration/source') }}/{{ $configration->icon }}">
+    <link rel="canonical" href="{{route('addresses.edit', $address->id)}}"/>
+@endsection
+
+@section('title')
+    {{ trans('home.edit_address') }}
+@endsection
+
+@section('content')
+    <div class="breadcrumbs_aree breadcrumbs_bg mb-110" data-bgimg="img/others/breadcrumbs-bg.png">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="breadcrumbs_text">
+                        <h1>{{trans('home.edit_address')}}</h1>
+                        <ul>
+                            <li><a href="{{url('/')}}">{{trans('home.Home')}} </a></li>
+                            <li> // {{trans('home.edit_address')}}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- breadcrumbs area end -->
+    <div class="account-page-area">
+        <div class="container">
+            <div class="row">
+                     @include('user::'.$view_folder_name.'.user.components.user_nav')
+
+                <div class="col-lg-9">
+                    
+                    <div class="myaccount-dashboard">
+                                        <form class="row" action="{{ route('addresses.update',$address->id) }}" method="POST">
+                        @csrf
+                        {{ method_field('PATCH') }}
+                        
+                        
+                        <button type="button" class="btn  main_btn w-auto px-3" data-bs-toggle="modal" data-bs-target="#mapModal">
+                            {{trans('home.Select on Map')}}
+                        </button>
+                        @if($address->getArea)
+                        <div class="form-group col-md-12 mb-3">
+                            <input type="hidden" name="area_id" id="area_id" value="{{ $address->getArea->id }}">
+                            <p>{{ (App::getLocale() == 'en') ? $address->getArea->name_en : $address->getArea->name_ar}}</p>
+                        </div>
+                        @endif
+                        
+                        <div class="form-group col-md-6">
+                            <label for="street">{{ __('home.street') }} <span style="color:red;font-size: 20px;">*</span></label>
+                            <input type="text" name="street" value="{{ $address->street }}" id="street" required class="form-control address_input" placeholder="{{ __('home.street') }}" />
+                        </div>
+                        
+                        <div class="form-group col-md-6">
+                            <label for="main_phone">{{ __('home.phone') }} 1 <span style="color:red;font-size: 20px;">*</span></label>
+                            <input type="text" name="main_phone" value="{{ $address->main_phone }}" required value="{{ Auth::user()->mobile }}" id="main_phone" class="form-control address_input" placeholder="{{ __('home.phone') }} 1" />
+                        </div>
+                        
+                        <div class="form-group col-md-6">
+                            <label for="phone">{{ __('home.phone') }} 2 <span style="color:red;font-size: 20px;">*</span></label>
+                            <input type="text" name="phone" value="{{ $address->phone }}" id="phone" required class="form-control address_input" placeholder="{{ __('home.phone') }} 2" />
+                        </div>
+                        
+                        <div class="form-group col-md-4">
+                            <label for="building_number">{{ __('home.building_number') }}</label>
+                            <input type="text" name="building_number" value="{{ $address->building_number }}" id="building_number" class="form-control address_input" placeholder="{{ __('home.building_number') }}" />
+                        </div>
+                        
+                        <div class="form-group col-md-4">
+                            <label for="floor_number">{{ __('home.floor_number') }}</label>
+                            <input type="text" name="floor_number" value="{{ $address->floor_number }}" id="floor_number" class="form-control address_input" placeholder="{{ __('home.floor_number') }}" />
+                        </div>
+                        
+                        <div class="form-group col-md-4">
+                            <label for="apartment_number">{{ __('home.apartment_number') }}</label>
+                            <input type="text" name="apartment_number" value="{{ $address->apartment_number }}" id="apartment_number" class="form-control address_input" placeholder="{{ __('home.apartment_number') }}" />
+                        </div>
+                        
+                        <div class="form-group col-md-6">
+                            <label for="special_sign">{{ __('home.special_sign') }}</label>
+                            <textarea class="form-control address_input" value="{{ $address->special_sign }}" name="special_sign" id="special_sign"></textarea>
+                        </div>
+                        
+                        <div class="form-group col-md-6">
+                            <label for="extra_info">{{ __('home.extra_info') }}</label>
+                            <textarea class="form-control address_input" value="{{ $address->extra_info }}" name="extra_info" id="extra_info"></textarea>
+                        </div>
+                        <div class="form-group col-md-6" style="display:none">
+                            <label for="latitude">{{ trans('admin.latitude') }}</label>
+                            <input type="hidden" name="latitude" value="{{ ($address->latitude != null && $address->latitude != '')?$address->latitude:'30.044471097402944' }}" readonly placeholder="{{ trans('admin.latitude') }}" required class="form-control lat">
+                        </div>
+                        <div class="form-group col-md-6" style="display:none">
+                            <label for="longitude">{{ trans('admin.longitude') }}</label>
+                            <input type="hidden" name="longitude" value="{{ ($address->longitude != null && $address->longitude != '')?$address->longitude:'31.235786588397247' }}" readonly placeholder="{{ trans('admin.longitude') }}" required class="form-control long">
+                        </div>
+                        <div class="form-group col-12 mb-3 text-center">
+                            <button type="submit" class="btn main-btn">{{ __('home.save') }}</button>
+                        </div>
+                    </form>
+            
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+        <div class="modal fade" id="mapModal" tabindex="-1" aria-labelledby="mapModalLabel" aria-hidden="true" data-bs-backdrop="static">
+                                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">{{ trans('home.Pick a Location') }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                <div id="result" class="alert mt-2 d-none"></div>
+        
+                                            </div>
+                                            <div class="modal-body">
+                                                <div id="map" style="height: 400px; width: 100%;"></div>
+                                                <input type="hidden" id="lat">
+                                                <input type="hidden" id="lng">
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" id="confirmLocation" class="btn btn-success">OK</button>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+@endsection
+
+
+@section('script')
+<script>
+    $('#open-map-btn').on('click',function(){
+        $('#mapModal').modal('show');
+        $('.modal-backdrop.show').css('z-index',999);
+    });
+</script>
+@endsection

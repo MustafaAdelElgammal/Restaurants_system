@@ -1,0 +1,222 @@
+@extends('website::layouts.'.$layout_view_name)
+
+@section('meta')
+    <meta name="robots" content="noindex">
+    <meta name="description" content="{{ $configration->meta_desc }}"/>
+    <meta name="keywords" content="{{ $configration->meta_key }}">
+    <meta property="og:url" content="{{ route('order_details',$order->id) }}"/>
+    <meta property="og:type" content="article"/>
+    <meta property="og:title" content="{{ $configration->name }}"/>
+    <meta property="og:description" content="{{$configration->meta_desc}}"/>
+    <meta property="og:image" content="{{ asset('uploads/configuration/source') }}/{{ $configration->icon }}"/>
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $configration->name }}">
+    <meta name="twitter:description" content="{{$configration->meta_desc}}">
+    <meta name="twitter:image" content="{{ asset('uploads/configuration/source') }}/{{ $configration->icon }}">
+    <link rel="canonical" href="{{route('order_details',$order->id)}}"/>
+@endsection
+
+@section('title')
+    {{ trans('home.order_details') }}
+@endsection
+
+@section('content')
+    <!-- Start head page -->
+    <section id="head-section">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ route('home') }}">{{ __('home.home') }}</a></li>
+                    @if(in_array($order->status,[0,1,3]))
+                    <li class="breadcrumb-item"><a href="{{ route('current_orders') }}">{{ __('home.current_orders') }}</a></li>
+                    @else
+                    <li class="breadcrumb-item"><a href="{{ route('previous_orders') }}">{{ __('home.previous_orders') }}</a></li>
+                    @endif
+                    <li class="breadcrumb-item active" aria-current="page">{{ trans('home.order_details') }}</li>
+                </ol>
+            </nav>
+            <div class="section-title">
+                <h2>{{ __('home.profile') }}</h2>
+            </div>
+        </div>
+    </section>
+    <!-- End head page -->
+    
+    
+    <!-- Start categories -->
+     <section id="profile" class="order">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-3">
+                    <div class="card">
+                        <h3>{{ __('home.my_profile') }}</h3>
+                        <ul>
+                            <li><a  class="hvr-forward" href="{{ route('profile') }}"><i class="fa-solid fa-user"></i> {{ trans('home.profile') }}</a></li>
+                            <li><a class=" hvr-forward" href="{{ route('edit_profile') }}"><i class="fa-solid fa-user-pen"></i>{{ trans('home.edit_profile') }}</a></li>
+                            <li><a class=" hvr-forward" href="{{ route('addresses.index') }}"><i class="fa-solid fa-location-dot"></i>{{ trans('home.addresses') }}</a></li>
+                        </ul>
+                        <hr>
+                        <h3>{{ trans('home.orders') }}</h3>
+                        <ul>
+                            <li><a class="{{ (in_array($order->status,[0,1,3]))?'active':'' }} hvr-forward" href="{{ route('current_orders') }}"><i class="fa-solid fa-spinner fa-spin"></i> {{ trans('home.current_orders') }}</a></li>
+                            <li><a class="{{ (in_array($order->status,[2,4,5]))?'active':'' }} hvr-forward" href="{{ route('previous_orders') }}"><i class="fa-solid fa-check-double"></i> {{ trans('home.previous_orders') }}</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <h5>{{ __('home.order_meals') }}</h5>
+                    <form action="{{ route('reorder',$order->id) }}" method="POST">
+                        @csrf
+                        <button class="main-btn btn" type="submit">{{ __('home.reorder') }}</button>
+                    </form>
+                    <div class="table-responsive">
+
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ __('home.item') }}</th>
+                                    <th scope="col">{{ __('home.choices')}}</th>
+                                    <th scope="col">{{ __('home.quantity') }}</th>
+                                    <th scope="col">{{ __('home.price') }}</th>
+                                    <th scope="col">{{ __('home.total_price') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($order->getOrderMeals as $key => $order_meal)
+                                <tr>
+                                    <th scope="row">
+                                        @if($order_meal->size_id != null && $order_meal->size_id != '')
+                                            {{ (App::getLocale() == 'en')?$order_meal->getMeal->title_en:$order_meal->getMeal->title_ar }} 
+                                            @if($order_meal->getMealSize && $order_meal->getMealSize->getSize)
+                                            ( {{ (App::getLocale() == 'en')?$order_meal->getMealSize->getSize->title_en:$order_meal->getMealSize->getSize->title_ar }} )
+                                            @endif
+                                        @else
+                                        {{ (App::getLocale() == 'en')?$order_meal->getMeal->title_en:$order_meal->getMeal->title_ar }}
+                                        @endif
+                                    </th>
+                                    <td>
+                                        @if(count($order_meal->getOrderMealChoices) > 0)
+                                            @foreach($order_meal->getOrderMealChoices as $sub_choice)
+                                                {{ (App::getLocale() == 'en')?$sub_choice->getSubChoice->title_en:$sub_choice->getSubChoice->title_ar}}<br/>
+                                            @endforeach
+                                        @endif
+                                    </td>
+                                    <td>{{$order_meal->quantity}}</td>
+                                    <td>{{ $order_meal->primary_price }} {{ __('home.EGP') }}</td>
+                                    <td>{{ $order_meal->total_price }} {{ __('home.EGP') }}</td>
+                                </tr>
+                                @endforeach
+                              
+                            </tbody>
+                          </table>
+                    </div>
+                    <hr>
+                    <h5>{{ __('home.order_details') }}</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <tbody>
+                                <tr>
+                                    <th scope="row">{{ __('home.order_id') }}</th>
+                                    <td>#{{ $order->id }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">{{__('home.payment_method')}}</th>
+                                    <td>{{ (App::getLocale() == 'en')?$order->getPaymentMethod->title_en:$order->getPaymentMethod->title_ar}}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">{{ __('home.address') }}</th>
+                                    <td>
+                                        {{ (App::getLocale() == 'en')?$order->getUserAddress->getRegion->name_en:$order->getUserAddress->getRegion->name_ar }} - 
+                                        {{ (App::getLocale() == 'en')?$order->getUserAddress->getArea->name_en:$order->getUserAddress->getArea->name_ar }} - 
+                                        @if($order->getUserAddress->sub_region != null && $order->getUserAddress->sub_region != '')
+                                            {{ $order->getUserAddress->sub_region }} - 
+                                        @endif
+                                        @if($order->getUserAddress->street != null && $order->getUserAddress->street != '')
+                                            {{ $order->getUserAddress->street }} - 
+                                        @endif
+                                        @if($order->getUserAddress->special_sign != null && $order->getUserAddress->special_sign != '')
+                                            {{ $order->getUserAddress->special_sign }} - 
+                                        @endif
+                                        @if($order->getUserAddress->building_number != null && $order->getUserAddress->building_number != '')
+                                            {{ $order->getUserAddress->building_number }} - 
+                                        @endif
+                                        @if($order->getUserAddress->floor_number != null && $order->getUserAddress->floor_number != '')
+                                            {{ $order->getUserAddress->floor_number }} - 
+                                        @endif
+                                    </td>
+                                </tr>
+                                
+                                @if($order->referenceNumber != null && $order->referenceNumber != '')
+                                <tr>
+                                    <th scope="row">{{__('home.payment_status')}}</th>
+                                    <td>{{$order->payment_status}}</td>
+                                </tr>
+                                <tr>
+                                    <td>{{__('home.referenceNumber')}}</td>
+                                    <td>{{$order->referenceNumber}}</td>
+                                </tr>
+                                @endif
+                                <tr>
+                                    <th scope="row">{{ __('home.order_status') }}</th>
+                                    <td>
+                                        {{ __('home.'.\Modules\Restaurant\Entities\Order::$status[$order->status]) }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">{{ __('home.total') }}</th>
+                                    <td>{{$order->primary_price}} {{ __('home.EGP') }}</td>
+                                </tr>
+                                
+                                @if($order->service_charge_cost > 0)
+                                    <tr>
+                                        <th scope="row">{{ __('home.service_charge') }}</th>
+                                        <td>{{$order->service_charge_cost}} {{ __('home.EGP') }} </td>
+                                    </tr>
+                                @endif
+                                @if($order->vat_cost > 0)
+                                    <tr>
+                                        <th scope="row">{{ __('home.vat') }}</th>
+                                        <td>{{$order->vat_cost}} {{ __('home.EGP') }}</td>
+                                    </tr>
+                                @endif
+                                <tr>
+                                    <th scope="row">{{ __('home.delivery_cost') }}</th>
+                                    <td>{{$order->delivery_cost}} {{ __('home.EGP') }}</td>
+                                </tr>
+                                {{--
+                                <tr>
+                                    <th scope="row">{{ __('home.delivery_time') }}</th>
+                                    <td>{{$order->delivery_time }} {{ __('home.minutes') }}</td>
+                                </tr>
+                                --}}
+                                @if($order->coupon != null && $order->coupon != '')
+                                <tr>
+                                    <th scope="row">{{ __('home.coupon') }}</th>
+                                    <td> {{ $order->coupon }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">{{ __('home.coupon_cost') }}</th>
+                                    <td> - {{ $order->coupon_cost }} {{ __('home.EGP') }}</td>
+                                </tr>
+                                @endif
+                                @if($order->offer_discount != null && $order->offer_discount != '' && $order->offer_discount > 0)
+                                <tr>
+                                    <th scope="row">{{ __('home.offer_discount') }}</th>
+                                    <td> - {{ $order->offer_discount }} {{ __('home.EGP') }}</td>
+                                </tr>
+                                @endif
+                                <tr>
+                                    <th scope="col">{{ __('home.total_cost') }}</th>
+                                    <th scope="col">
+                                        {{$order->net_price}} {{ __('home.EGP') }}
+                                    </th>
+                                </tr>
+                              
+                            </tbody>
+                          </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>   
+@endsection

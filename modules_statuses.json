@@ -1,0 +1,10 @@
+{
+    "Admin": true,
+    "Restaurant": true,
+    "Website": true,
+    "User": true,
+    "Financial": true,
+    "Crm": true,
+    "Production": true,
+    "Store": true
+}
